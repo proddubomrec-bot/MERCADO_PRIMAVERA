@@ -5,14 +5,14 @@ export function AppLayout() {
   const navigate = useNavigate()
 
   return (
-    <div className="min-h-[100dvh] bg-[#f7f8f5] pb-20 md:pb-0">
-      <header className="sticky top-0 z-40 border-b border-[#edf0eb] bg-white/95 backdrop-blur">
+    <div className="min-h-[100dvh] bg-[#f7f7f7] pb-20 md:pb-0">
+      <header className="sticky top-0 z-40 border-b border-[#ececec] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <button onClick={() => navigate('/')} className="flex items-center gap-2" aria-label="Ir para início">
-            <span className="grid size-9 place-items-center rounded-xl bg-[#16794a] text-lg font-black text-white">MP</span>
-            <span className="hidden text-lg font-extrabold text-[#183228] sm:block">Mercado Primavera</span>
+            <span className="grid size-9 place-items-center rounded-xl bg-[#ed1c24] text-lg font-black text-white">Z</span>
+            <span className="hidden text-lg font-extrabold tracking-[.16em] text-[#171717] sm:block">ZUPPI</span>
           </button>
-          <button onClick={() => navigate('/login')} className="grid size-10 place-items-center rounded-full bg-[#edf5ef] text-[#16794a]" aria-label="Entrar">
+          <button onClick={() => navigate('/login')} className="grid size-10 place-items-center rounded-full bg-[#fff0f1] text-[#ed1c24]" aria-label="Entrar">
             <UserRound size={20} />
           </button>
         </div>
@@ -22,15 +22,15 @@ export function AppLayout() {
         <Outlet />
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#edf0eb] bg-white px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#ececec] bg-white px-2 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden">
         <div className="mx-auto grid max-w-md grid-cols-4">
           {[
             { to: '/', label: 'Início', icon: Home },
             { to: '/explorar', label: 'Explorar', icon: Compass },
             { to: '/categorias', label: 'Categorias', icon: ShoppingBag },
-            { to: '/comerciante', label: 'Loja', icon: Store },
+            { to: '/vender', label: 'Vender', icon: Store },
           ].map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} className={({ isActive }) => `flex flex-col items-center gap-1 rounded-lg py-1 text-[11px] font-bold ${isActive ? 'text-[#16794a]' : 'text-[#7a847f]'}`}>
+            <NavLink key={to} to={to} className={({ isActive }) => `flex flex-col items-center gap-1 rounded-lg py-1 text-[11px] font-bold ${isActive ? 'text-[#ed1c24]' : 'text-[#777777]'}`}>
               <Icon size={21} strokeWidth={2.2} />
               {label}
             </NavLink>

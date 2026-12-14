@@ -4,11 +4,11 @@ export interface Store {
   id: string
   name: string
   category: string
-  neighborhood: string
-  distance: string
-  rating: number
-  deliveryTime: string
-  image: string
+  neighborhood?: string
+  distance?: string
+  rating?: number
+  deliveryTime?: string
+  image?: string
   promoted?: boolean
 }
 
@@ -19,6 +19,7 @@ export interface Product {
   price: number
   oldPrice?: number
   unit: string
-  image: string
-  category: string
+  image?: string
+  category?: string
+  demo?: boolean
 }

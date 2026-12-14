@@ -1,24 +1,23 @@
-# Banco de dados
+# Banco de dados ZUPPI
 
-As migrations ficam em `supabase/migrations`.
+Migration inicial: `supabase/migrations/20261214030139_initial_marketplace.sql`.
 
 ## Entidades
 
-`profiles`, `stores`, `store_members`, `products`, `categories`, `product_images`, `promotions`, `addresses`, `carts`, `cart_items`, `orders`, `order_items`, `order_status_history` e `store_subscriptions`.
+`profiles`, `merchant_applications`, `stores`, `store_members`, `products`, `categories`, `product_images`, `promotions`, `addresses`, `carts`, `cart_items`, `orders`, `order_items`, `order_status_history` e `store_subscriptions`.
 
-## Segurança
+## Provisionamento de acesso
 
-Todas as tabelas possuem RLS. Clientes só podem ler/manipular endereços, carrinhos e dados próprios. Comerciantes são isolados por `store_members`; administradores são identificados por perfil protegido.
+O trigger `handle_new_user` cria todo perfil com papel `customer` e ignora metadados de papel fornecidos pelo usuário. `apply_for_merchant` registra o pedido; somente administrador existente pode aprovar via `approve_merchant`. Não há fluxo público de promoção para administrador: a primeira conta administrativa precisa ser provisionada manualmente pelo operador no Supabase, em ambiente confiável.
 
-O perfil é criado pela trigger `handle_new_user`. A trigger `protect_profile_role` impede que o cliente promova a própria conta.
+`create_store` só aceita perfis merchant aprovados, grava o proprietário a partir de `auth.uid()`, cria o vínculo owner e deixa a loja pendente. `review_store` é reservado à administração. Não há inserção pública ou alteração de propriedade/membership de lojas.
 
-## Pedido seguro
+## Acesso e dados públicos
 
-Use a função RPC `create_order(address_id, store_id, items, notes)`. O preço é lido do banco, o estoque é bloqueado e debitado na transação, e itens/total são gravados pelo servidor. O navegador não envia preço nem total confiável.
+RLS está habilitada em todas as tabelas. Usuários não leem dados privados de outros clientes. Lojas ativas, produtos ativos, categorias e imagens públicas podem ser lidos anonimamente; lojas pendentes só são visíveis ao próprio comerciante e à administração. Endereços só são acessíveis ao cliente, administração e à loja que tem pedido relacionado.
 
-## Aplicação
+## Pedidos
 
-1. Crie um projeto gratuito no Supabase.
-2. Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
-3. Execute a migration pelo SQL Editor ou Supabase CLI.
-4. Configure a autenticação por e-mail na dashboard.
+`create_order(address_id, store_id, items, notes)` aceita apenas itens/quantidades, recusa arrays vazios/nulos e duplicidades, valida loja/endereço/estoque, bloqueia linhas de produto, e calcula preço, frete configurado e total no servidor. Nenhum total enviado pelo navegador é confiável.
+
+Atualizações de pedido ocorrem via `update_order_status`, que limita transições e registra histórico; cancelamentos repõem estoque na mesma transação. Totais, endereço e proprietários ficam imutáveis.

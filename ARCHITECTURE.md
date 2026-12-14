@@ -1,21 +1,27 @@
-# Arquitetura
+# Arquitetura ZUPPI
 
 ## Organização
 
-O projeto usa Vite/React e separa a interface em `components`, `pages`, `layouts`, `modules`, `services`, `hooks`, `types`, `config`, `utils` e `styles`. Os módulos funcionais estão preparados em `src/modules` e podem receber implementações específicas por domínio.
+O cliente está em `src/`, organizado por componentes, páginas, layouts, módulos de domínio, serviços, hooks, tipos, configuração e estilos. Banco e políticas ficam em `supabase/migrations`.
 
-## Camadas
+## Fluxos reais nesta base
 
-- **UI:** componentes responsivos, navegação React Router e Tailwind.
-- **Dados demonstrativos:** `src/services/demoData.ts`, marcados como exemplos.
-- **Integração:** `src/config/supabase.ts` cria o cliente apenas com variáveis públicas.
-- **Infraestrutura:** migrations em `supabase/migrations`.
-- **Entrega:** build estático compatível com Vercel.
+- `profiles.role` é criado como `customer` no registro; metadados do cliente não controlam papéis.
+- Clientes autenticados enviam uma solicitação comercial por `apply_for_merchant`.
+- Um administrador já provisionado aprova ou recusa a solicitação. A aprovação pode definir o papel merchant, mas nunca o próprio papel.
+- Comerciantes aprovados criam lojas via `create_store`; a loja inicia pendente e só a administração pode publicá-la.
+- A criação de pedidos, quando integrada a uma interface, deve chamar `create_order`; preços e estoque são calculados no banco.
 
-## Navegação
+## Rotas
 
-As rotas principais são `/`, `/explorar`, `/categorias`, `/loja/:storeId`, `/login`, `/cadastro`, `/comerciante` e `/administracao`. Regras por papel devem ser aplicadas no Supabase e reforçadas no frontend antes de liberar novas telas administrativas.
+Públicas: `/`, `/explorar`, `/categorias`, `/loja/:storeId`, `/login`, `/cadastro`, `/vender`.
 
-## PWA
+Protegidas no cliente e novamente no banco: `/comerciante` (merchant), `/administracao` (administrator). A proteção visual não substitui RLS.
 
-`vite-plugin-pwa` gera manifest e service worker. Navegações usam fallback SPA; imagens de Storage usam cache `CacheFirst` com expiração.
+## Demonstrações e limitações
+
+`src/services/demoData.ts` contém lojas e produtos fictícios. Busca e navegação operam apenas sobre esses exemplos. Checkout, gestão de catálogo, entrega, cobrança e métricas comerciais não estão implementados nem são apresentados como dados reais.
+
+## PWA e hospedagem
+
+Vite PWA gera manifest e service worker; o cache de Storage é limitado a imagens públicas. A aplicação é estática e compatível com Vercel. Exige HTTPS para instalação.
