@@ -15,7 +15,7 @@ Fundação mobile-first para um marketplace regional que conecta clientes a esta
 
 ## Comandos
 
-Requer Node.js 22 ou superior.
+Requer Node.js 24 ou superior.
 
 ```bash
 npm ci
