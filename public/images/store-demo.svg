@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" fill="none">
+  <rect width="900" height="520" rx="36" fill="#FFF2E5"/>
+  <circle cx="760" cy="94" r="52" fill="#FFD84D"/>
+  <path d="M170 220h560v224H170z" fill="#FFFDF8"/>
+  <path d="M146 220h608l-45-112H191l-45 112Z" fill="#ED1C24"/>
+  <path d="M146 220h608v54H146z" fill="#C9161D"/>
+  <path d="M178 220v54c0 31 44 31 44 0v-54m44 0v54c0 31 44 31 44 0v-54m44 0v54c0 31 44 31 44 0v-54m44 0v54c0 31 44 31 44 0v-54m44 0v54c0 31 44 31 44 0v-54m44 0v54c0 31 44 31 44 0v-54m44 0v54c0 31 44 31 44 0v-54" fill="#FFD84D"/>
+  <path d="M220 310h140v134H220z" fill="#E5F2DE"/>
+  <path d="M418 310h110v134H418z" fill="#FFE5B5"/>
+  <path d="M552 310h132v86H552z" fill="#F6D6D7"/>
+  <path d="M265 350h50m-50 26h50m-50 26h50" stroke="#6D9B65" stroke-width="12" stroke-linecap="round"/>
+  <path d="M448 340h50m-50 26h50m-50 26h50" stroke="#B77A26" stroke-width="12" stroke-linecap="round"/>
+  <path d="M588 340h60m-60 24h60" stroke="#C94147" stroke-width="12" stroke-linecap="round"/>
+  <path d="M88 444h724" stroke="#D8C6B3" stroke-width="14" stroke-linecap="round"/>
+</svg>

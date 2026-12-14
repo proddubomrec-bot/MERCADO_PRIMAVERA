@@ -12,6 +12,7 @@ interface StoreRow {
 
 interface ProductRow {
   id: string
+  store_id: string
   name: string
   description: string | null
   price_cents: number
@@ -66,14 +67,19 @@ export async function getPublicStore(storeId: string): Promise<Store | null> {
   }
 }
 
-export async function getPublicProducts(storeId: string): Promise<Product[]> {
-  if (!supabase) return demoProducts
-  const { data, error } = await supabase
+export async function getPublicProducts(storeId?: string): Promise<Product[]> {
+  if (!supabase) {
+    const demoStoreId = demoStores[0]?.id
+    if (storeId && storeId !== demoStoreId) return []
+    return demoProducts.map(product => ({ ...product, storeId: demoStoreId }))
+  }
+  let query = supabase
     .from('products')
-    .select('id,name,description,price_cents,compare_at_cents,unit')
-    .eq('store_id', storeId)
+    .select('id,store_id,name,description,price_cents,compare_at_cents,unit')
     .eq('is_active', true)
     .order('name')
+  if (storeId) query = query.eq('store_id', storeId)
+  const { data, error } = await query
   if (error) throw new Error(`Não foi possível carregar produtos públicos: ${error.message}`)
 
   const rows: ProductRow[] = data ?? []
@@ -93,6 +99,7 @@ export async function getPublicProducts(storeId: string): Promise<Product[]> {
   }
   return rows.map(product => ({
     id: product.id,
+    storeId: product.store_id,
     name: product.name,
     description: product.description ?? '',
     price: product.price_cents / 100,

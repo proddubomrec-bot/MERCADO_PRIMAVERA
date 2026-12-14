@@ -7,6 +7,7 @@ export function LoginPage() {
   const navigate = useNavigate()
   const [show, setShow] = useState(false)
   const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
@@ -14,9 +15,17 @@ export function LoginPage() {
       setMessage('Modo demonstração: conecte o Supabase em .env para entrar com uma conta real.')
       return
     }
-    const { error } = await supabase.auth.signInWithPassword({ email: String(data.get('email')), password: String(data.get('password')) })
-    setMessage(error?.message ?? 'Login realizado.')
-    if (!error) navigate('/')
+    setSubmitting(true)
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: String(data.get('email')), password: String(data.get('password')) })
+      if (error) throw error
+      setMessage('Login realizado.')
+      navigate('/')
+    } catch (reason) {
+      setMessage(reason instanceof Error ? reason.message : 'Não foi possível entrar. Tente novamente.')
+    } finally {
+      setSubmitting(false)
+    }
   }
   return <AuthCard title="Bem-vindo de volta" subtitle="Entre para acompanhar pedidos e favoritos">
     <form onSubmit={submit} className="mt-6 space-y-4">
@@ -28,7 +37,7 @@ export function LoginPage() {
         </span>
       </label>
       <AuthMessage message={message} />
-      <button className="h-12 w-full rounded-xl bg-[#ed1c24] font-black text-white">Entrar</button>
+      <button disabled={submitting} className="h-12 w-full rounded-xl bg-[#ed1c24] font-black text-white disabled:opacity-50">{submitting ? 'Entrando...' : 'Entrar'}</button>
     </form>
     <p className="mt-5 text-center text-sm text-[#777777]">Novo por aqui? <Link to="/cadastro" className="font-black text-[#ed1c24]">Criar conta</Link></p>
   </AuthCard>
@@ -37,6 +46,7 @@ export function LoginPage() {
 export function SignupPage() {
   const [show, setShow] = useState(false)
   const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
@@ -44,12 +54,20 @@ export function SignupPage() {
       setMessage('Modo demonstração: conecte o Supabase em .env para criar uma conta.')
       return
     }
-    const { error } = await supabase.auth.signUp({
-      email: String(data.get('email')),
-      password: String(data.get('password')),
-      options: { data: { full_name: String(data.get('name')) } },
-    })
-    setMessage(error?.message ?? 'Conta criada. Confira seu e-mail, se a confirmação estiver ativada.')
+    setSubmitting(true)
+    try {
+      const { error } = await supabase.auth.signUp({
+        email: String(data.get('email')),
+        password: String(data.get('password')),
+        options: { data: { full_name: String(data.get('name')) } },
+      })
+      if (error) throw error
+      setMessage('Conta criada. Confira seu e-mail, se a confirmação estiver ativada.')
+    } catch (reason) {
+      setMessage(reason instanceof Error ? reason.message : 'Não foi possível criar a conta. Tente novamente.')
+    } finally {
+      setSubmitting(false)
+    }
   }
   return <AuthCard title="Criar conta" subtitle="Comece a comprar nos estabelecimentos da região">
     <form onSubmit={submit} className="mt-6 space-y-4">
@@ -63,7 +81,7 @@ export function SignupPage() {
       </label>
       <label className="flex items-start gap-2 text-xs text-[#69766f]"><input type="checkbox" required className="mt-0.5" /> Concordo com os termos de uso e a política de privacidade.</label>
       <AuthMessage message={message} />
-      <button className="h-12 w-full rounded-xl bg-[#ed1c24] font-black text-white">Criar conta</button>
+      <button disabled={submitting} className="h-12 w-full rounded-xl bg-[#ed1c24] font-black text-white disabled:opacity-50">{submitting ? 'Criando conta...' : 'Criar conta'}</button>
     </form>
     <p className="mt-5 text-center text-sm text-[#777777]">Já tem conta? <Link to="/login" className="font-black text-[#ed1c24]">Entrar</Link></p>
     <p className="mt-3 text-center text-sm text-[#777777]">Quer vender? <Link to="/vender" className="font-black text-[#ed1c24]">Solicite análise comercial</Link></p>
@@ -84,5 +102,5 @@ function AuthInput({ label, name, type, placeholder }: { label: string; name: st
 }
 
 function AuthMessage({ message }: { message: string }) {
-  return message ? <p className="rounded-xl bg-[#fff0f1] px-3 py-3 text-xs font-bold text-[#555555]">{message}</p> : null
+  return message ? <p role="status" aria-live="polite" className="rounded-xl bg-[#fff0f1] px-3 py-3 text-xs font-bold text-[#555555]">{message}</p> : null
 }

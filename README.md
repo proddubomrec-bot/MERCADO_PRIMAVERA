@@ -5,11 +5,12 @@ Fundação mobile-first para um marketplace regional que conecta clientes a esta
 ## Situação da versão
 
 - Marca, manifest, splash screen e ícones identificam ZUPPI.
-- Telas públicas exibem exemplos claramente marcados; não há checkout funcional.
+- Telas públicas exibem exemplos claramente marcados; busca de produtos, detalhes e carrinho estão disponíveis, mas o carrinho é temporário e checkout/criação de pedidos continuam desativados.
 - Cadastro de cliente usa Supabase Auth quando configurado.
 - Comerciantes enviam solicitação para aprovação administrativa. Apenas contas aprovadas podem cadastrar lojas, que também exigem aprovação antes de ficarem públicas.
 - RLS separa perfis, solicitações, lojas, pedidos e endereços.
-- Pedidos preparados pela RPC recalculam preços/frete e estoque no banco; a interface ainda não oferece compra real.
+- Painel comercial permite catálogo, disponibilidade e consulta/atualização autorizada de pedidos; não há compra ou pagamento pela interface.
+- O painel administrativo mostra as últimas 50 lojas, contas e pedidos, além das revisões pendentes.
 - Papéis de administrador são provisionados fora do cadastro público, diretamente pelo operador do Supabase.
 
 ## Comandos

@@ -45,7 +45,7 @@ export function HomePage() {
       </div>
       <form onSubmit={search} className="mb-5 flex h-12 w-full items-center gap-3 rounded-2xl border border-[#e6e6e6] bg-white px-4 text-sm text-[#777777] shadow-sm">
         <Search size={19} />
-        <input value={query} onChange={event => setQuery(event.target.value)} aria-label={isDemo ? 'Buscar estabelecimentos de demonstração' : 'Buscar estabelecimentos'} className="w-full outline-none" placeholder={isDemo ? 'Buscar estabelecimentos de exemplo' : 'Buscar estabelecimentos'} />
+        <input value={query} onChange={event => setQuery(event.target.value)} aria-label={isDemo ? 'Buscar lojas e produtos de demonstração' : 'Buscar lojas e produtos'} className="w-full outline-none" placeholder={isDemo ? 'Buscar lojas e produtos de exemplo' : 'Buscar lojas e produtos'} />
         <button className="font-bold text-[#ed1c24]">Buscar</button>
       </form>
 

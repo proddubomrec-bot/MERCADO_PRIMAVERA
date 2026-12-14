@@ -17,9 +17,48 @@ interface PendingStore {
   category: string
 }
 
+interface AdminStore {
+  id: string
+  name: string
+  category: string
+  status: 'draft' | 'pending' | 'active' | 'suspended'
+  is_open: boolean
+}
+
+interface AdminUser {
+  id: string
+  full_name: string
+  role: 'customer' | 'merchant' | 'administrator'
+  created_at: string
+}
+
+interface AdminOrder {
+  id: string
+  store_id: string
+  status: string
+  total_cents: number
+  created_at: string
+}
+
+const statusLabels: Record<AdminStore['status'], string> = {
+  draft: 'Rascunho',
+  pending: 'Aguardando aprovação',
+  active: 'Aprovada',
+  suspended: 'Suspensa',
+}
+
+const roleLabels: Record<AdminUser['role'], string> = {
+  customer: 'Cliente',
+  merchant: 'Comerciante',
+  administrator: 'Administrador',
+}
+
 export function AdminPage() {
   const [applications, setApplications] = useState<Application[]>([])
   const [pendingStores, setPendingStores] = useState<PendingStore[]>([])
+  const [stores, setStores] = useState<AdminStore[]>([])
+  const [users, setUsers] = useState<AdminUser[]>([])
+  const [orders, setOrders] = useState<AdminOrder[]>([])
   const [reasons, setReasons] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(Boolean(supabase))
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -27,25 +66,47 @@ export function AdminPage() {
 
   async function loadApplications() {
     if (!supabase) return
-    const [applicationResult, storeResult] = await Promise.all([
-      supabase
-        .from('merchant_applications')
-        .select('id,user_id,business_name,tax_id,contact_phone,created_at')
-        .eq('status', 'pending')
-        .order('created_at', { ascending: true }),
-      supabase
-        .from('stores')
-        .select('id,name,slug,category')
-        .eq('status', 'pending')
-        .order('created_at', { ascending: true }),
-    ])
-    if (applicationResult.error || storeResult.error) {
-      setMessage(`Não foi possível carregar revisões: ${applicationResult.error?.message ?? storeResult.error?.message}`)
-    } else {
+    setLoading(true)
+    try {
+      const [applicationResult, pendingStoreResult, storeResult, userResult, orderResult] = await Promise.all([
+        supabase
+          .from('merchant_applications')
+          .select('id,user_id,business_name,tax_id,contact_phone,created_at')
+          .eq('status', 'pending')
+          .order('created_at', { ascending: true }),
+        supabase
+          .from('stores')
+          .select('id,name,slug,category')
+          .eq('status', 'pending')
+          .order('created_at', { ascending: true }),
+        supabase
+          .from('stores')
+          .select('id,name,category,status,is_open')
+          .order('created_at', { ascending: false })
+          .limit(50),
+        supabase
+          .from('profiles')
+          .select('id,full_name,role,created_at')
+          .order('created_at', { ascending: false })
+          .limit(50),
+        supabase
+          .from('orders')
+          .select('id,store_id,status,total_cents,created_at')
+          .order('created_at', { ascending: false })
+          .limit(50),
+      ])
+      const failedResult = [applicationResult, pendingStoreResult, storeResult, userResult, orderResult].find(result => result.error)
+      if (failedResult?.error) throw failedResult.error
       setApplications(applicationResult.data ?? [])
-      setPendingStores(storeResult.data ?? [])
+      setPendingStores(pendingStoreResult.data ?? [])
+      setStores(storeResult.data ?? [])
+      setUsers(userResult.data ?? [])
+      setOrders(orderResult.data ?? [])
+    } catch (reason) {
+      setMessage(`Não foi possível carregar o painel administrativo: ${reason instanceof Error ? reason.message : 'erro inesperado.'}`)
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   // Supabase data loading is asynchronous; this effect synchronizes the view with pending reviews.
@@ -60,30 +121,34 @@ export function AdminPage() {
     }
     setBusyId(application.id)
     setMessage('')
-    const result = action === 'approve'
-      ? await supabase.rpc('approve_merchant', { p_application_id: application.id })
-      : await supabase.rpc('reject_merchant', { p_application_id: application.id, p_reason: reasons[application.id].trim() })
-    if (result.error) {
-      setMessage(`A decisão não foi concluída: ${result.error.message}`)
-    } else {
+    try {
+      const result = action === 'approve'
+        ? await supabase.rpc('approve_merchant', { p_application_id: application.id })
+        : await supabase.rpc('reject_merchant', { p_application_id: application.id, p_reason: reasons[application.id].trim() })
+      if (result.error) throw result.error
       setMessage(action === 'approve' ? 'Comerciante aprovado.' : 'Solicitação recusada.')
       await loadApplications()
+    } catch (reason) {
+      setMessage(`A decisão não foi concluída: ${reason instanceof Error ? reason.message : 'erro inesperado.'}`)
+    } finally {
+      setBusyId(null)
     }
-    setBusyId(null)
   }
 
   async function reviewStore(store: PendingStore, approve: boolean) {
     if (!supabase) return
     setBusyId(store.id)
     setMessage('')
-    const { error } = await supabase.rpc('review_store', { p_store_id: store.id, p_approve: approve })
-    if (error) {
-      setMessage(`A revisão da loja não foi concluída: ${error.message}`)
-    } else {
+    try {
+      const { error } = await supabase.rpc('review_store', { p_store_id: store.id, p_approve: approve })
+      if (error) throw error
       setMessage(approve ? 'Loja aprovada e publicada.' : 'Loja recusada e suspensa.')
       await loadApplications()
+    } catch (reason) {
+      setMessage(`A revisão da loja não foi concluída: ${reason instanceof Error ? reason.message : 'erro inesperado.'}`)
+    } finally {
+      setBusyId(null)
     }
-    setBusyId(null)
   }
 
   return (
@@ -92,6 +157,14 @@ export function AdminPage() {
       <h1 className="mt-2 text-2xl font-black text-[#171717]">Solicitações de comerciantes</h1>
       <p className="mt-1 text-sm text-[#777777]">Aprovação disponível apenas a contas administrativas provisionadas fora do cadastro público.</p>
       {message && <p role="status" className="mt-4 rounded-xl bg-[#fff0f1] p-3 text-sm">{message}</p>}
+      {loading ? <p className="mt-4 text-sm text-[#666666]">Carregando visão geral...</p> : (
+        <section className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-2xl bg-white p-4"><span className="text-xs text-[#666666]">Lojas (últimas 50)</span><p className="mt-1 text-2xl font-black">{stores.length}</p></div>
+          <div className="rounded-2xl bg-white p-4"><span className="text-xs text-[#666666]">Contas (últimas 50)</span><p className="mt-1 text-2xl font-black">{users.length}</p></div>
+          <div className="rounded-2xl bg-white p-4"><span className="text-xs text-[#666666]">Pedidos (últimos 50)</span><p className="mt-1 text-2xl font-black">{orders.length}</p></div>
+          <div className="rounded-2xl bg-white p-4"><span className="text-xs text-[#666666]">Revisões pendentes</span><p className="mt-1 text-2xl font-black">{applications.length + pendingStores.length}</p></div>
+        </section>
+      )}
       <div className="mt-5 space-y-4">
         {loading ? <p className="text-sm text-[#777777]">Carregando solicitações...</p> : applications.length === 0 ? (
           <p className="rounded-2xl border border-[#e6e6e6] bg-white p-5 text-sm text-[#777777]">Não há solicitações pendentes.</p>
@@ -124,6 +197,18 @@ export function AdminPage() {
             </article>
           ))}
         </div>
+      </section>
+      <section className="mt-8">
+        <h2 className="text-xl font-black text-[#171717]">Estabelecimentos</h2>
+        {stores.length === 0 ? <p className="mt-3 rounded-2xl border border-[#e6e6e6] bg-white p-5 text-sm text-[#777777]">Nenhum estabelecimento encontrado.</p> : <div className="mt-3 space-y-2">{stores.map(store => <article key={store.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e6e6e6] bg-white p-4"><div><h3 className="font-bold">{store.name}</h3><p className="text-sm text-[#666666]">{store.category}</p></div><span className="text-sm font-bold">{store.status === 'active' ? (store.is_open ? 'Aprovada • aberta' : 'Aprovada • fechada') : statusLabels[store.status]}</span></article>)}</div>}
+      </section>
+      <section className="mt-8">
+        <h2 className="text-xl font-black text-[#171717]">Contas de usuário</h2>
+        {users.length === 0 ? <p className="mt-3 rounded-2xl border border-[#e6e6e6] bg-white p-5 text-sm text-[#777777]">Nenhuma conta encontrada.</p> : <div className="mt-3 space-y-2">{users.map(user => <article key={user.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e6e6e6] bg-white p-4"><div><h3 className="font-bold">{user.full_name || 'Nome não informado'}</h3><p className="text-xs text-[#666666]">{user.id}</p></div><span className="text-sm font-bold">{roleLabels[user.role]}</span></article>)}</div>}
+      </section>
+      <section className="mt-8">
+        <h2 className="text-xl font-black text-[#171717]">Visão geral dos pedidos</h2>
+        {orders.length === 0 ? <p className="mt-3 rounded-2xl border border-[#e6e6e6] bg-white p-5 text-sm text-[#777777]">Nenhum pedido encontrado.</p> : <div className="mt-3 space-y-2">{orders.map(order => <article key={order.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e6e6e6] bg-white p-4"><div><h3 className="font-bold">Pedido {order.id.slice(0, 8)}</h3><p className="text-xs text-[#666666]">Loja {order.store_id.slice(0, 8)} • {new Date(order.created_at).toLocaleString('pt-BR')}</p></div><div className="text-right"><p className="font-bold">{(order.total_cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p><p className="text-xs text-[#666666]">{order.status}</p></div></article>)}</div>}
       </section>
     </div>
   )
