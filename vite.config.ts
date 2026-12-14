@@ -32,7 +32,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webp}'],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/storage\/v1\/.*$/,
+            urlPattern: /^https:\/\/.*\.supabase\.co\/storage\/v1\/object\/public\/store-assets\/.*$/,
             handler: 'CacheFirst',
             options: { cacheName: 'store-images', expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 } },
           },

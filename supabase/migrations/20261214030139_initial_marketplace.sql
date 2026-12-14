@@ -700,7 +700,7 @@ begin
     if jsonb_typeof(v_item) is distinct from 'object' then
       raise exception 'Each order item must be an object';
     end if;
-    if jsonb_object_length(v_item) <> 2
+    if (select count(*) from jsonb_object_keys(v_item)) <> 2
       or coalesce(jsonb_typeof(v_item->'product_id') <> 'string', true)
       or coalesce(jsonb_typeof(v_item->'quantity') <> 'number', true)
       or coalesce((v_item->>'quantity') !~ '^[1-9][0-9]*$', true) then
