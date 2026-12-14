@@ -26,6 +26,10 @@ npm run build
 npm run preview
 ```
 
+## APK Android
+
+O workflow **Android APK** gera um APK de depuração para instalação e testes. Depois de uma execução concluída, baixe `zuppi-debug-apk` em **Actions → Android APK → Artifacts**.
+
 ## Configuração externa
 
 Copie `.env.example` para `.env.local` e informe URL e chave pública `anon` do Supabase. Nunca use `service_role` no navegador ou em variáveis `VITE_*`.
