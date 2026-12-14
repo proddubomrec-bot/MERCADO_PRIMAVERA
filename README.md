@@ -1,2 +1,32 @@
-# MERCADO_PRIMAVERA
-App de compra para mercado
+# ZUPPI
+
+Fundação mobile-first para um marketplace regional que conecta clientes a estabelecimentos locais. A aplicação usa React, TypeScript, Vite, Tailwind CSS, Supabase e PWA.
+
+## Situação da versão
+
+- Marca, manifest, splash screen e ícones identificam ZUPPI.
+- Telas públicas exibem exemplos claramente marcados; não há checkout funcional.
+- Cadastro de cliente usa Supabase Auth quando configurado.
+- Comerciantes enviam solicitação para aprovação administrativa. Apenas contas aprovadas podem cadastrar lojas, que também exigem aprovação antes de ficarem públicas.
+- RLS separa perfis, solicitações, lojas, pedidos e endereços.
+- Pedidos preparados pela RPC recalculam preços/frete e estoque no banco; a interface ainda não oferece compra real.
+- Papéis de administrador são provisionados fora do cadastro público, diretamente pelo operador do Supabase.
+
+## Comandos
+
+Requer Node.js 22 ou superior.
+
+```bash
+npm ci
+npm run dev
+npm run lint
+npm test
+npm run build
+npm run preview
+```
+
+## Configuração externa
+
+Copie `.env.example` para `.env.local` e informe URL e chave pública `anon` do Supabase. Nunca use `service_role` no navegador ou em variáveis `VITE_*`.
+
+Siga `INSTALLATION.md` e revise `ARCHITECTURE.md`, `DATABASE.md` e `SECURITY.md` antes de implantar.
