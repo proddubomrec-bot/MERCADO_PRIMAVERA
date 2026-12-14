@@ -1,11 +1,10 @@
 import { Clock3, Star } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import type { Store } from '../types'
 
 export function StoreCard({ store }: { store: Store }) {
-  const navigate = useNavigate()
   return (
-    <article onClick={() => navigate(`/loja/${store.id}`)} className="cursor-pointer overflow-hidden rounded-2xl border border-[#ececec] bg-white shadow-[0_8px_24px_rgba(0,0,0,.06)] transition hover:-translate-y-0.5">
+    <Link to={`/loja/${store.id}`} className="block overflow-hidden rounded-2xl border border-[#ececec] bg-white shadow-[0_8px_24px_rgba(0,0,0,.06)] transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ed1c24]">
       <div className="relative h-36">
         {store.image ? <img src={store.image} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center bg-[#f0f0f0] text-sm text-[#777777]">Imagem não cadastrada</div>}
         {store.promoted && <span className="absolute left-3 top-3 rounded-full bg-[#ffd84d] px-3 py-1 text-xs font-black text-[#171717]">DEMO • PROMOÇÃO</span>}
@@ -19,6 +18,6 @@ export function StoreCard({ store }: { store: Store }) {
           {store.distance && <span>{store.distance}</span>}
         </div>
       </div>
-    </article>
+    </Link>
   )
 }

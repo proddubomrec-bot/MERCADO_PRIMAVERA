@@ -2,6 +2,8 @@
 
 Migration inicial: `supabase/migrations/20261214030139_initial_marketplace.sql`.
 
+Migration da Missão 02: `supabase/migrations/20261214040000_mission02_merchant_catalog_read.sql` permite leitura do catálogo privado da própria loja por operadores autorizados (owner/manager) e administração, mantendo as políticas de escrita e RLS existentes.
+
 ## Entidades
 
 `profiles`, `merchant_applications`, `stores`, `store_members`, `products`, `categories`, `product_images`, `promotions`, `addresses`, `carts`, `cart_items`, `orders`, `order_items`, `order_status_history` e `store_subscriptions`.

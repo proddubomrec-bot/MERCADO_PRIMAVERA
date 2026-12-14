@@ -10,6 +10,10 @@ import { MerchantPage } from './pages/MerchantPage'
 import { AdminPage } from './pages/AdminPage'
 import { MerchantApplicationPage } from './pages/MerchantApplicationPage'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { CartProvider } from './contexts/CartContext'
+import { CartPage } from './pages/CartPage'
+import { ProductDetailsPage } from './pages/ProductDetailsPage'
+import { ProfilePage } from './pages/ProfilePage'
 
 function App() {
   const [showSplash, setShowSplash] = useState(() => !sessionStorage.getItem('zuppi-splash-seen'))
@@ -36,20 +40,25 @@ function App() {
   }
 
   return (
-    <Routes>
-      <Route element={<AppLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/explorar" element={<ExplorePage />} />
-        <Route path="/categorias" element={<CategoriesPage />} />
-        <Route path="/loja/:storeId" element={<StoreDetailsPage />} />
-        <Route path="/vender" element={<MerchantApplicationPage />} />
-        <Route path="/comerciante" element={<ProtectedRoute allowedRoles={['merchant']}><MerchantPage /></ProtectedRoute>} />
-        <Route path="/administracao" element={<ProtectedRoute allowedRoles={['administrator']}><AdminPage /></ProtectedRoute>} />
-      </Route>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/cadastro" element={<SignupPage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <CartProvider>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/explorar" element={<ExplorePage />} />
+          <Route path="/categorias" element={<CategoriesPage />} />
+          <Route path="/loja/:storeId" element={<StoreDetailsPage />} />
+          <Route path="/loja/:storeId/produto/:productId" element={<ProductDetailsPage />} />
+          <Route path="/carrinho" element={<CartPage />} />
+          <Route path="/perfil" element={<ProtectedRoute allowedRoles={['customer', 'merchant', 'administrator']}><ProfilePage /></ProtectedRoute>} />
+          <Route path="/vender" element={<MerchantApplicationPage />} />
+          <Route path="/comerciante" element={<ProtectedRoute allowedRoles={['merchant']}><MerchantPage /></ProtectedRoute>} />
+          <Route path="/administracao" element={<ProtectedRoute allowedRoles={['administrator']}><AdminPage /></ProtectedRoute>} />
+        </Route>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/cadastro" element={<SignupPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </CartProvider>
   )
 }
 
